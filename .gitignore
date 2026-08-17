@@ -1,0 +1,23 @@
+# Environment
+.venv/
+venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# App data (generated at runtime, not source)
+app.db
+uploads/*
+!uploads/.gitkeep
+chroma_data/*
+!chroma_data/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
