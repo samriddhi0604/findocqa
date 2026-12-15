@@ -17,7 +17,8 @@
     'What is the outlook for next year?',
   ];
 
-  const state = { key: null, email: null, docs: [], active: null, busy: false };
+  const state = { key: null, email: null, docs: [], active: null, busy: false, static: false };
+  const SAMPLE_CHUNKS_URL = 'sample/chunks.json';
 
   // ---------- storage ----------
   const store = {
@@ -37,7 +38,22 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 6000 : 3000);
   }
 
+  // Static mode: no server, so the browser plays the part of the API (see static-engine.js).
+  async function staticApi(path, opts) {
+    const E = window.StaticEngine;
+    const method = opts.method || 'GET';
+    if (path === '/health') return E.health();
+    if (path === '/auth/register') return { email: opts.json.email, api_key: 'browser-demo-key' };
+    if (path === '/documents' && method === 'GET') return E.list();
+    if (path === '/documents/upload') throw new Error('Uploading PDFs needs the real server. In this hosted demo, use the sample filing or paste text.');
+    if (path === '/query') return E.query(opts.json.document_id, opts.json.question);
+    const del = path.match(/^\/documents\/(\d+)$/);
+    if (del && method === 'DELETE') return E.remove(Number(del[1]));
+    throw new Error('Not available in the hosted demo.');
+  }
+
   async function api(path, opts = {}) {
+    if (state.static) return staticApi(path, opts);
     const headers = { ...(opts.headers || {}) };
     if (state.key) headers['X-API-Key'] = state.key;
     if (opts.json !== undefined) {
@@ -71,12 +87,22 @@
   // ---------- health / mode ----------
   async function loadHealth() {
     try {
-      const h = await api('/health');
+      let h = null;
+      try {
+        const r = await fetch('/health');
+        const ct = r.headers.get('content-type') || '';
+        if (r.ok && ct.includes('json')) h = await r.json();
+      } catch { /* no server */ }
+      if (!h) { state.static = true; h = window.StaticEngine.health(); document.body.classList.add('is-static'); }
       const pill = $('mode-pill');
+      const label = { live: 'Live', demo: 'Demo mode', static: 'Hosted demo' }[h.mode] || h.mode;
       pill.hidden = false;
-      pill.textContent = h.mode === 'demo' ? 'Demo mode' : 'Live';
-      pill.className = 'pill' + (h.mode === 'demo' ? ' pill--demo' : '');
-      $('demo-banner').hidden = h.mode !== 'demo';
+      pill.textContent = label;
+      pill.className = 'pill' + (h.mode === 'live' ? '' : ' pill--demo');
+      $('demo-banner').hidden = h.mode === 'live';
+      if (h.mode === 'static') {
+        $('demo-banner').innerHTML = '<strong>Hosted demo.</strong> This page runs entirely in your browser on a made-up sample filing: no server, no AI model. Search matches shared words and the answer is the best-matching sentences, so it shows how the app works, not the real answer quality. The full app (PDF upload, OpenAI embeddings and answers) runs from the repo.';
+      }
       document.querySelectorAll('[data-k]').forEach((n) => {
         const v = h[n.dataset.k];
         if (v !== null && v !== undefined) n.textContent = v;
@@ -169,6 +195,15 @@
   }
 
   async function useSample() {
+    if (state.static) {
+      try {
+        const d = await window.StaticEngine.addSample(SAMPLE_CHUNKS_URL);
+        state.active = d.id; toast(`Loaded ${d.num_chunks} pieces from the sample filing.`);
+        await loadDocs();
+        $('question').focus();
+      } catch (e) { toast(e.message, true); }
+      return;
+    }
     try {
       const res = await fetch(SAMPLE_URL);
       if (!res.ok) throw new Error('Sample file not found.');
@@ -249,7 +284,7 @@
       turn.classList.remove('is-loading');
       a.textContent = r.answer;
       const meta = el('div', 'turn__meta');
-      meta.append(el('span', '', `${(r.latency_ms / 1000).toFixed(2)} s`));
+      meta.append(el('span', '', r.latency_ms < 1000 ? `${Math.max(1, Math.round(r.latency_ms))} ms` : `${(r.latency_ms / 1000).toFixed(2)} s`));
       meta.append(el('span', '', `${r.sources.length} sources`));
       meta.append(el('span', '', d.filename));
       turn.append(meta);
@@ -268,6 +303,14 @@
     $('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') register(); });
     $('forget-btn').addEventListener('click', () => signOut(false));
     $('sample-btn').addEventListener('click', useSample);
+    $('paste-btn').addEventListener('click', async () => {
+      try {
+        const d = window.StaticEngine.addText('pasted-text', $('paste-text').value);
+        $('paste-text').value = ''; state.active = d.id;
+        toast(`Indexed ${d.num_chunks} pieces from your text.`);
+        await loadDocs();
+      } catch (e) { toast(e.message, true); }
+    });
     $('ask-form').addEventListener('submit', ask);
     $('question').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('ask-form').requestSubmit();
@@ -285,8 +328,12 @@
     state.key = store.get(KEY_STORE);
     state.email = store.get(EMAIL_STORE);
     renderAuth(); renderAsk();
-    loadHealth();
-    if (state.key) loadDocs();
+    loadHealth().then(() => {
+      if (state.static) {
+        state.key = 'browser-demo-key'; state.email = 'this browser';
+        renderAuth(); renderAsk(); loadDocs();
+      } else if (state.key) loadDocs();
+    });
   }
 
   init();

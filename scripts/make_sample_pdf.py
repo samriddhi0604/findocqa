@@ -27,6 +27,28 @@ SECTIONS = [
      "operating income by about $21 million before hedging. Two customers accounted for 23% of "
      "revenue, so the loss of either would be material. Interest rate increases would raise the "
      "cost of our floating-rate debt, which makes up 35% of total borrowings."),
+    ("Quarterly revenue",
+     "Revenue by quarter in fiscal 2026 was $188.9 million in the first quarter, $197.5 million in the "
+     "second, $209.3 million in the third and $216.7 million in the fourth. The fourth quarter was the "
+     "strongest because of peak-season shipping volumes before the holidays."),
+    ("Customers and contracts",
+     "The company served 1,420 active customers at year end, up from 1,310 a year earlier. The average "
+     "contract length was 3.4 years. Customer retention was 94%. The two largest customers are a national "
+     "retailer and a consumer electronics maker, and both renewed for five years during the year."),
+    ("Employees",
+     "Meridian Freight employed 6,850 people at year end, of whom 2,300 are drivers and 1,100 work in "
+     "warehouses. Employee turnover was 14%, down from 17%. Total payroll and benefits cost was $389.6 million."),
+    ("Legal proceedings",
+     "The company is defendant in a dispute with a former port operator over a terminated lease. "
+     "Management believes the claim, about $12 million, is without merit and has recorded no liability. "
+     "A tax audit for fiscal 2023 is ongoing and no adjustment is expected."),
+    ("Accounting policies",
+     "Revenue is recognized when goods are delivered to the customer. Warehousing revenue is recognized "
+     "monthly over the storage period. Vessels are depreciated over 25 years and trucks over 7 years. "
+     "Goodwill of $58.3 million is tested for impairment every year and no impairment was recorded."),
+    ("Sustainability",
+     "Carbon emissions per tonne-kilometer fell 8% during the year as older vessels were replaced. "
+     "The company has set a goal of reducing emissions intensity by 30% by 2030 compared with 2024."),
     ("Outlook",
      "For fiscal 2027 management expects revenue growth of 6% to 8% and capital expenditures of "
      "about $70 million. The company plans to open two new warehouses and retire eight older vessels."),
