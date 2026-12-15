@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 
 from app.core.config import settings
 from app.rag import ingest
+from app.rag.demo import ExtractiveChat
 
 SYSTEM_PROMPT = (
     "You are a precise financial analyst assistant. Answer the user's question "
@@ -14,9 +15,11 @@ SYSTEM_PROMPT = (
 )
 
 
-def get_llm() -> ChatOpenAI:
+def get_llm():
     """Factory for the chat model. Kept as a function so tests can monkeypatch
     it without making real OpenAI calls."""
+    if settings.DEMO_MODE:
+        return ExtractiveChat()
     return ChatOpenAI(
         model=settings.LLM_MODEL,
         temperature=settings.LLM_TEMPERATURE,

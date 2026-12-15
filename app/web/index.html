@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinDocQA: ask your filings</title>
+  <meta name="description" content="Upload a financial PDF and ask questions in plain English. Answers come with the exact excerpts they were built from." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%2315140f%22/%3E%3Cpath d=%22M9 8h14M9 14h14M9 20h8%22 stroke=%22%23ff6a45%22 stroke-width=%223%22 fill=%22none%22/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="topbar__mark">FinDocQA</span>
+    <nav class="topbar__nav" aria-label="Sections">
+      <a href="#desk">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="/docs">API docs</a>
+      <span class="pill" id="mode-pill" hidden></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <p class="eyebrow">Retrieval-augmented Q&amp;A for financial filings</p>
+      <h1 class="hero__title">Ask the filing, <em>not the footnotes.</em></h1>
+      <p class="hero__sub">
+        Upload an annual report or earnings release. Ask a question in plain English.
+        You get a short answer and the exact passages it was built from, so you can check it.
+      </p>
+      <a class="hero__cue" href="#desk"><span>Start</span><span class="hero__cue-line"></span></a>
+    </section>
+
+    <section class="banner" id="demo-banner" hidden>
+      <strong>Demo mode.</strong> This server is running without an OpenAI key. Search matches shared words and the
+      "answer" is the best-matching sentences, not a written reply. It shows how the app works, not the real answer quality.
+    </section>
+
+    <section class="desk" id="desk">
+      <aside class="panel panel--dark" aria-label="Setup">
+        <div class="block" id="step-key">
+          <p class="eyebrow eyebrow--dark">01 &middot; Get a key</p>
+          <div id="key-form">
+            <label class="field">
+              <span>Email</span>
+              <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+            </label>
+            <button class="btn btn--accent" id="register-btn">Create API key</button>
+          </div>
+          <div id="key-ready" hidden>
+            <p class="small">Signed in as <span class="mono" id="who"></span></p>
+            <p class="small dim">Your key is kept in this browser only. The server stores just its SHA-256 hash.</p>
+            <button class="link" id="forget-btn">Forget key</button>
+          </div>
+        </div>
+
+        <div class="block" id="step-doc">
+          <p class="eyebrow eyebrow--dark">02 &middot; Add a document</p>
+          <label class="drop" id="drop" for="file">
+            <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+            <span class="drop__big">Drop a PDF here</span>
+            <span class="drop__small">or click to choose one (up to 25 MB)</span>
+          </label>
+          <button class="btn btn--ghost" id="sample-btn">Or try the sample filing</button>
+          <p class="small dim">The sample is a made-up annual report for a fictional company.</p>
+          <ul class="docs" id="docs" aria-label="Your documents"></ul>
+        </div>
+      </aside>
+
+      <section class="ask" aria-label="Ask a question">
+        <p class="eyebrow">03 &middot; Ask</p>
+        <div class="ask__head">
+          <h2 class="display" id="ask-title">Pick a document to begin.</h2>
+          <p class="small dim" id="ask-sub">Create a key, then add a PDF on the left.</p>
+        </div>
+
+        <form id="ask-form" class="ask__form" autocomplete="off">
+          <textarea id="question" rows="2" maxlength="2000" placeholder="e.g. What was total revenue, and how much did it grow?" disabled></textarea>
+          <div class="ask__row">
+            <div class="chips" id="chips" aria-label="Example questions"></div>
+            <button class="btn btn--ink" id="ask-btn" type="submit" disabled>Ask</button>
+          </div>
+        </form>
+
+        <div id="thread" class="thread" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="how" id="how">
+      <p class="eyebrow eyebrow--dark">What happens to your question</p>
+      <h2 class="display display--light">Five steps, each one visible.</h2>
+      <ol class="flow" id="flow">
+        <li><span class="flow__n">1</span><h3>Cut</h3><p>The PDF is split into pieces of about <b data-k="chunk_size">1000</b> characters, overlapping by <b data-k="chunk_overlap">150</b>, so no sentence is lost at a seam.</p></li>
+        <li><span class="flow__n">2</span><h3>Embed</h3><p>Each piece becomes a list of numbers that captures its meaning, using <b data-k="embedding_model">an embedding model</b>.</p></li>
+        <li><span class="flow__n">3</span><h3>Store</h3><p>The numbers go into a vector database (Chroma), one collection per document.</p></li>
+        <li><span class="flow__n">4</span><h3>Retrieve</h3><p>Your question gets the same treatment. The <b data-k="retrieval_k">4</b> closest pieces are pulled out.</p></li>
+        <li><span class="flow__n">5</span><h3>Answer</h3><p><b data-k="llm_model">The model</b> writes a reply using only those pieces, at temperature 0, and the pieces are shown as sources.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>FinDocQA &middot; FastAPI, LangChain, Chroma</span>
+    <a href="/docs">Interactive API docs</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
