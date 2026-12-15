@@ -65,6 +65,11 @@
           </label>
           <button class="btn btn--ghost" id="sample-btn">Or try the sample filing</button>
           <p class="small dim">The sample is a made-up annual report for a fictional company.</p>
+          <details class="paste static-only">
+            <summary>Or paste your own text</summary>
+            <textarea id="paste-text" rows="5" placeholder="Paste a few paragraphs from a filing"></textarea>
+            <button class="btn btn--ghost" id="paste-btn" type="button">Index this text</button>
+          </details>
           <ul class="docs" id="docs" aria-label="Your documents"></ul>
         </div>
       </aside>
@@ -107,6 +112,7 @@
   </footer>
 
   <div class="toast" id="toast" role="status" hidden></div>
+  <script src="static-engine.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

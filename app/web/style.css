@@ -135,3 +135,13 @@ textarea:disabled { opacity: .5; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* hosted (static) demo */
+.static-only { display: none; }
+.is-static .static-only { display: block; }
+.is-static #step-key { display: none; }
+.is-static #step-doc { border-top: 0; padding-top: 0; }
+.paste { margin-top: 14px; font-size: 13px; color: var(--on-dark-2); }
+.paste summary { cursor: pointer; }
+.paste textarea { margin-top: 10px; background: var(--dark-2); border: 1px solid var(--on-dark-rule); color: var(--on-dark); font-size: 14px; padding: 10px; min-height: 100px; }
+.is-static .drop { display: none; }

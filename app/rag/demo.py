@@ -58,14 +58,18 @@ class ExtractiveChat:
         question = question.split("Answer using only")[0].strip()
         wanted = set(_words(question))
 
-        scored = []
         # PDF text wraps at line ends, so join each excerpt's lines before splitting sentences.
+        sentences = []
         for block in re.split(r"\[Excerpt[^\]]*\]", excerpts):
             flat = " ".join(block.split())
-            for sentence in re.split(r"(?<=[.!?])\s+", flat):
-                overlap = len(wanted & set(_words(sentence)))
-                if overlap:
-                    scored.append((overlap, sentence.strip()))
+            sentences += [(sent.strip(), set(_words(sent))) for sent in re.split(r"(?<=[.!?])\s+", flat)]
+        # Words found in many sentences (like "total") say little; rarer words count more.
+        df = {w: sum(1 for _, ws in sentences if w in ws) for w in wanted}
+        scored = []
+        for sent, ws in sentences:
+            score = sum(1 / df[w] for w in wanted if w in ws)
+            if score:
+                scored.append((score, sent))
         if not scored:
             text = "The retrieved excerpts do not seem to contain an answer to that question."
         else:

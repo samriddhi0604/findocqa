@@ -72,3 +72,10 @@ def test_extractive_chat_handles_sentences_wrapped_across_lines():
     )
     reply = ExtractiveChat().invoke([SystemMessage(content="x"), HumanMessage(content=prompt)])
     assert "1.9 times" in reply.content
+
+
+def test_static_demo_assets_match_the_sample_pdf(client):
+    chunks = client.get("/ui/sample/chunks.json").json()
+    assert len(chunks) >= 3
+    assert any("812.4" in c["text"] for c in chunks)
+    assert client.get("/ui/static-engine.js").status_code == 200
