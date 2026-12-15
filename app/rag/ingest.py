@@ -7,11 +7,14 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.core.config import settings
+from app.rag.demo import HashingEmbeddings
 
 
-def get_embeddings() -> OpenAIEmbeddings:
+def get_embeddings():
     """Factory for the embeddings model. Kept as a function (not a module-level
     singleton) so tests can monkeypatch it without touching the OpenAI network."""
+    if settings.DEMO_MODE:
+        return HashingEmbeddings()
     return OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, api_key=settings.OPENAI_API_KEY)
 
 

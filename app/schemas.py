@@ -56,3 +56,9 @@ class QueryResponse(BaseModel):
 # ---- Misc ----
 class HealthResponse(BaseModel):
     status: str
+    mode: str = "live"
+    embedding_model: str | None = None
+    llm_model: str | None = None
+    chunk_size: int | None = None
+    chunk_overlap: int | None = None
+    retrieval_k: int | None = None

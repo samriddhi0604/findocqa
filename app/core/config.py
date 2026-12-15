@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "AI Financial Document Q&A API"
     ENVIRONMENT: str = "development"
 
+    # Demo mode: run with no OpenAI key, using simple local stand-ins (see app/rag/demo.py)
+    DEMO_MODE: bool = False
+
     # Database
     DATABASE_URL: str = "sqlite:///./app.db"
 
