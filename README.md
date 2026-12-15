@@ -12,7 +12,7 @@ and structured the way a production service would be.
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688)
 ![LangChain](https://img.shields.io/badge/LangChain-1.3-1C3C3C)
 ![Chroma](https://img.shields.io/badge/vector%20store-Chroma-6E56CF)
-![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-20%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ---
@@ -191,7 +191,7 @@ migration step needed for local dev). To use Postgres instead, set
 pytest app/tests/ -v
 ```
 
-14 tests cover registration, per-user document scoping, upload validation,
+20 tests cover registration, per-user document scoping, upload validation,
 delete cleanup, query logging, and auth failure modes — all running fully
 offline. The embeddings model and chat LLM are swapped for deterministic
 fakes (`DeterministicFakeEmbedding`, `FakeListChatModel`) via dependency
